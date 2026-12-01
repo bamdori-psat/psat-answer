@@ -416,6 +416,22 @@ table.answers tbody tr:hover{background:#f7faf9;}
   .notice-actions .nt-btn{flex:1;text-align:center;padding:8px 6px;min-height:36px;}
 }
 
+/* 모바일 공지 두 칸의 높이는 무물 썸네일의 원본 비율을 따른다. */
+@media(max-width:839px){
+  .notice-board{--live-width:clamp(108px,35vw,166px);grid-template-columns:var(--live-width) minmax(0,1fr);column-gap:8px;}
+  .notice-live,.notice-daily{padding:0;overflow:hidden;}
+  .notice-live-thumb{max-width:none;border-radius:0;}
+  .notice-daily{position:relative;gap:7px;padding-right:6px;}
+  .notice-daily img{width:calc((var(--live-width) - 2px) * 665 / 1182);flex:none;border-radius:0;}
+  .notice-daily-body{gap:3px;}
+}
+@media(max-width:460px){
+  .notice-daily strong{font-size:.88rem;line-height:1.3;}
+  .notice-daily-body{gap:0;}
+  .notice-daily .notice-actions .nt-btn{position:absolute;inset:0;padding:0;border:0;min-height:0;background:transparent;color:transparent;}
+  .notice-daily .nt-btn:focus-visible{outline:3px solid var(--chest);outline-offset:-3px;}
+}
+
 /* 푸터 3행: 이름 / 연락처 / 해설모음 */
 .site-footer .foot-icons{display:flex;justify-content:center;gap:10px;}
 .site-footer .fi{width:38px;height:38px;border-radius:10px;background:#f4e9dd;color:#9c5630;display:inline-flex;align-items:center;justify-content:center;transition:transform .15s,background .15s;}
@@ -471,7 +487,7 @@ table.answers tbody tr:hover{background:#f7faf9;}
       <img src="sangsuwon-daily-20261201.jpg" width="1080" height="1080" alt="상수원 모의고사" decoding="async">
       <div class="notice-daily-body">
         <strong>수리퀴즈 매일 배달 서비스 오픈!</strong>
-        <div class="notice-actions"><a class="nt-btn nt-btn-primary" href="https://contents.premium.naver.com/psatbamdori/psat/contents/261201031815136ue" target="_blank" rel="noopener noreferrer">공지</a></div>
+        <div class="notice-actions"><a class="nt-btn nt-btn-primary" aria-label="상수원 수리퀴즈 매일 배달 서비스 공지" href="https://contents.premium.naver.com/psatbamdori/psat/contents/261201031815136ue" target="_blank" rel="noopener noreferrer">공지</a></div>
       </div>
     </div>
   </section>
