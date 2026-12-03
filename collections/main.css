@@ -345,47 +345,32 @@ table.answers tbody tr:hover{background:#f7faf9;}
 }
 
 /* 공지: 충분히 넓으면 A/B 두 열, 좁으면 A 다음 B */
-.notice-board{display:grid;grid-template-columns:clamp(88px,26vw,150px) minmax(0,1fr);gap:10px;margin:0 0 16px;}
+.notice-board{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;margin:0 0 16px;}
 .notice-item{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;min-width:0;min-height:0;padding:16px;border:1px solid #ecdcbf;border-left:4px solid var(--chest);border-radius:10px;background:#fbf3e3;}
 .notice-copy{min-width:0;margin:0;font-size:.92rem;font-weight:700;line-height:1.5;color:var(--chest);word-break:keep-all;overflow-wrap:break-word;}
 .notice-actions{display:flex;align-items:center;gap:6px;}
 .notice-actions .nt-btn{padding:7px 10px;min-height:34px;font-size:.8rem;line-height:1.3;white-space:nowrap;}
-.notice-lecture{grid-column:1/-1;}
-.notice-live,.notice-daily{display:flex;align-items:center;min-width:0;border:1px solid #ecdcbf;border-radius:10px;background:#fffaf2;text-decoration:none;color:var(--chest);}
-.notice-live{justify-content:center;padding:4px;}
-.notice-live-thumb{display:block;width:100%;height:auto;max-width:150px;border-radius:6px;}
-.notice-daily{gap:10px;padding:7px 10px;}
-.notice-daily img{display:block;width:clamp(46px,12vw,70px);height:auto;border-radius:6px;}
-.notice-daily-body{display:grid;justify-items:start;gap:6px;min-width:0;}
-.notice-daily .notice-actions{width:auto;}
+.notice-lecture{padding:7px 12px;gap:7px;}
+.notice-actions{flex-wrap:wrap;}
+.notice-daily{position:relative;display:flex;align-items:center;gap:10px;min-width:0;padding:7px 10px;border:1px solid #ecdcbf;border-radius:10px;background:#fffaf2;color:var(--chest);}
+.notice-daily img{width:clamp(48px,12vw,78px);height:auto;border-radius:6px;}
+.notice-daily-body{display:grid;min-width:0;gap:6px;}
 .notice-daily strong{font-size:.92rem;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;}
-.notice-live:hover{border-color:var(--chest);}
-.notice-live:focus-visible{outline:3px solid var(--chest);outline-offset:3px;}
-@media(min-width:840px){
-  .notice-board{grid-template-columns:minmax(0,1.35fr) 122px minmax(0,1fr);}
-  .notice-lecture{grid-column:auto;padding:7px 12px;gap:8px;}
-}
-@media(max-width:760px){
-  .notice-lecture{padding:14px;}
-}
-@media(max-width:480px){
-  .notice-actions{width:100%;}
-  .notice-actions .nt-btn{flex:1;text-align:center;padding:8px 6px;min-height:36px;}
-}
-
-/* 모바일 공지 두 칸의 높이는 무물 썸네일의 원본 비율을 따른다. */
-@media(max-width:839px){
-  .notice-board{--live-width:clamp(108px,35vw,166px);grid-template-columns:var(--live-width) minmax(0,1fr);column-gap:8px;}
-  .notice-live,.notice-daily{padding:0;overflow:hidden;}
-  .notice-live-thumb{max-width:none;border-radius:0;}
-  .notice-daily{position:relative;gap:7px;padding-right:6px;}
-  .notice-daily img{width:calc((var(--live-width) - 2px) * 665 / 1182);flex:none;border-radius:0;}
-  .notice-daily-body{gap:3px;}
+.notice-broadcast{grid-column:1/-1;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:white;}
+.notice-broadcast iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;height:auto;border:0;background:#111;}
+.broadcast-toggle{display:block;width:100%;min-height:40px;padding:6px 12px;border:0;background:var(--accent-bg);color:var(--accent-d);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;}
+.broadcast-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;}
+@media(max-width:560px){
+  .notice-board{gap:8px;}
+  .notice-lecture,.notice-daily{padding:7px;gap:5px;}
+  .notice-actions{gap:4px;}
+  .notice-actions .nt-btn{padding:4px 6px;min-height:32px;}
 }
 @media(max-width:460px){
+  .notice-daily{flex-direction:column;justify-content:center;text-align:center;}
   .notice-daily strong{font-size:.88rem;line-height:1.3;}
   .notice-daily-body{gap:0;}
-  .notice-daily .notice-actions .nt-btn{position:absolute;inset:0;padding:0;border:0;min-height:0;background:transparent;color:transparent;}
+  .notice-daily .notice-actions .nt-btn{position:absolute;inset:0;background:transparent;color:transparent;border:0;}
   .notice-daily .nt-btn:focus-visible{outline:3px solid var(--chest);outline-offset:-3px;}
 }
 
