@@ -20,6 +20,19 @@
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  // Only a link from /why/ can request a landing-page conversion.
+  (() => {
+    if (location.origin !== 'https://bamdori-psat.github.io' || !location.search.includes('why_from=')) return;
+    const url = new URL(location.href);
+    const via = url.searchParams.get('why_from');
+    url.searchParams.delete('why_from');
+    try { history.replaceState(history.state, '', url.href); } catch { return; }
+    if (!/^why_[a-z0-9_]{1,35}$/.test(via) || !document.referrer.startsWith(location.origin + '/why/')) return;
+    const tag = document.createElement('script');
+    tag.src = '/why/why-metrics.js';
+    tag.dataset.via = via;
+    document.head.appendChild(tag);
+  })();
   gtag('js', new Date());
   gtag('config', 'G-MWXTR1HG2N');
 </script>
