@@ -23,6 +23,111 @@
   })();
   gtag('js', new Date());
   gtag('config', 'G-MWXTR1HG2N');
+
+// Shared GA4 instrumentation. No second page_view or OpenAI calls.
+(() => {
+  'use strict';
+  if (location.origin !== 'https://bamdori-psat.github.io' || window.__hubGA) return;
+  const page = {
+    '/':'메인 허브', '/why':'WHY', '/guide':'이용안내', '/guide/blog':'블로그 활용법',
+    '/guide/premium':'밤프콘 활용법', '/psat-stat':'점수·통계', '/psat-answer':'정답·해설',
+    '/psat-answer/collections/logic':'논리·퀴즈', '/psat-answer/collections/argument':'논증·실험'
+  }[location.pathname.replace(/\/index\.html$|\.html$|\/$/,'') || '/'];
+  if (!page) return;
+  window.__hubGA = true;
+  const allowed = () => {
+    if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window['ga-disable-G-MWXTR1HG2N']) return false;
+    try { return localStorage.getItem('why_conversion_opt_out') !== '1'; } catch { return false; }
+  };
+  function send(name,fields) {
+    if (!allowed()) return;
+    try { window.gtag?.('event',name,{send_to:'G-MWXTR1HG2N',hub_page:page,...fields}); } catch {}
+  }
+  const clean = s => (s || '').replace(/\s+/g,' ').trim().slice(0,75);
+  const names = {'step-cat':'시험구분','step-year':'연도','step-area':'영역','step-book':'책형',result:'해설 목록',
+    myscore:'점수 진단',cutline:'합격선',dist:'점수분포',method:'공부 방식',voices:'소개와 후기',catalog:'콘텐츠',choose:'학습법',records:'성적과 후기',finder:'맞춤 활용법'};
+  const zone = 'section:not(.point),header,footer,dialog,[role="dialog"],.notice-board';
+  function section(el) {
+    const p = el.closest(zone);
+    const title = p && (names[p.id] || p.getAttribute('aria-label') || (p.matches('header')?'상단':p.matches('footer')?'하단':
+      p.matches('dialog,[role="dialog"]')? p.id || '팝업':p.matches('.hero')?'첫 화면':p.matches('.difference')?'해설 비교':
+      p.matches('.banner-rank')?'성적 배너':p.querySelector('h2,.step-label')?.textContent || p.id));
+    return page+' · '+(clean(title) || '메인');
+  }
+  function label(el) {
+    // Avoid sending quiz choices, diagnostic answers, contact details and form values.
+    if (el.matches('[data-answer]')) return '문제 답 선택';
+    if (el.closest('#trackChips')) return '비교 직렬 제거';
+    if (el.matches('.wz-opt')) return '맞춤 질문 응답';
+    if (el.matches('select')) return el.getAttribute('aria-label') || el.id;
+    if (el.matches('a[href^="mailto:"]')) return '이메일';
+    if (el.closest('#contact') && el.matches('a')) return el.hostname;
+    if (el.matches('[data-course]')) return '카드 열기 · '+({'course-logic':'논리·논증','course-reading':'독해','course-data':'자료 유형별','course-lecture':'자료 연도별','course-math':'연산·암산','course-judgment':'상황 유형별','course-year':'상황 연도별','course-mock':'수리퀴즈 모의고사'}[el.dataset.course] || el.dataset.course);
+    if (el.closest('#myscore') && el.matches('button')) return el.getAttribute('aria-label') || el.id || '진단 설정';
+    const raw = el.getAttribute('aria-label') || el.querySelector('.left')?.textContent ||
+      el.getAttribute('title') || el.textContent.trim() || el.querySelector('img')?.alt || el.id || el.classList[0] || el.tagName;
+    return clean(raw).replace(/\S+@\S+|https?:\/\/\S+/g,'링크');
+  }
+  function action(e) {
+    const el = e.target.closest?.('a[href],button,summary,[role="button"],[role="tab"],select');
+    if (!el || el.matches(':disabled,[aria-disabled="true"]') || el.closest('[contenteditable=true]')) return;
+    if (el.matches('select') !== (e.type==='change')) return;
+    if (e.type==='auxclick' && (e.button!==1 || !el.matches('a'))) return;
+    const hub_section = section(el);
+    if (el.closest('#why-preference')) return;
+    if (el.matches('.sol-link[data-item]')) {
+      const {item,exam,area,q,type} = el.dataset;
+      send('solution_click',{item,exam,area,question:Number(q),sol_type:type,hub_section:el.id.startsWith('p') && !e.isTrusted ? page+' · 문항번호 입력' : hub_section});
+      return;
+    }
+    if (el.matches('a') && !e.isTrusted && !el.closest('form')) return;
+    const verb = el.matches('summary') ? (el.parentElement.open?'접기 · ':'펼치기 · ') : '';
+    send('hub_click',{hub_section,hub_action:clean(hub_section.slice(page.length+3)+' · '+verb+label(el))});
+  }
+  for (const name of ['click','auxclick','change']) document.addEventListener(name,action,true);
+  // Each visible section is counted at most once per threshold per page load.
+  const seen = new Set(), times = [1000,10000];
+  let scheduled=false, timer, elements;
+  function scan() {
+    scheduled=false;
+    clearTimeout(timer);
+    let wait=Infinity;
+    const now=performance.now(), modal=document.querySelector('dialog[open],[role=dialog]:not([hidden])[aria-modal=true]');
+    if (!allowed()) { starts=new WeakMap(); return; }
+    if (!elements) elements=document.querySelectorAll(zone+',main');
+    for (const el of elements) {
+      if (el.hidden || (el.matches('dialog') && !el.open)) {starts.delete(el);continue;}
+      if (el.matches('main') && page!=='메인 허브') continue;
+      const r=el.getBoundingClientRect();
+      const visible=!document.hidden && (!modal || modal.contains(el)) && r.width>0 && r.height>0 &&
+        Math.min(innerHeight,r.bottom)-Math.max(0,r.top)>=Math.min(innerHeight,r.height)*.5 &&
+        Math.min(innerWidth,r.right)-Math.max(0,r.left)>=r.width*.5 && getComputedStyle(el).visibility!=='hidden';
+      if (!visible) {starts.delete(el);continue;}
+      const hub_section=section(el);
+      if (!starts.has(el)) starts.set(el,now);
+      const elapsed=now-starts.get(el);
+      for (const t of times) {
+        const key=hub_section+'|'+t;
+        if (seen.has(key)) continue;
+        if (elapsed<t) wait=Math.min(wait,t-elapsed);
+        else { seen.add(key);send(t===1000?'hub_section_view':'hub_section_10s',{hub_section}); }
+      }
+    }
+    if (Number.isFinite(wait)) timer=setTimeout(schedule,Math.ceil(wait));
+  }
+  let starts=new WeakMap();
+  function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(scan);}}
+  function reset(){starts=new WeakMap();schedule();}
+  function init(){
+    document.addEventListener('visibilitychange',reset);
+    window.addEventListener('pageshow',reset);
+    window.addEventListener('resize',schedule);
+    document.addEventListener('scroll',schedule,{capture:true,passive:true});
+    new MutationObserver(()=>{elements=null;schedule()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden','aria-modal']});
+    schedule();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
 </script>
 <meta name="google-site-verification" content="juoU4UsrOt6DE8bl7cLdJIzfF07KdmNfM5XKw_UOQik" />
 <link rel="icon" type="image/x-icon" href="icon.ico">
@@ -949,15 +1054,7 @@ window.PSAT_PDF = {"5급|2005|언어논리": "pdf/5급_2005_언어논리.pdf", "
   el.result.addEventListener("click", function (e) {
     const a = e.target.closest("a[data-ev]");
     if (!a || typeof gtag !== "function") return;
-    if (a.dataset.ev === "solution") {
-      gtag("event", "solution_click", {
-        item: a.dataset.item,
-        exam: a.dataset.exam,
-        area: a.dataset.area,
-        question: Number(a.dataset.q),
-        sol_type: a.dataset.type,
-      });
-    } else if (a.dataset.ev === "pdf") {
+    if (a.dataset.ev === "pdf") {
       gtag("event", "pdf_download", {
         exam: a.dataset.exam,
         area: a.dataset.area,
