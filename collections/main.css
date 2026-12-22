@@ -362,7 +362,9 @@ main.wrap:has(> .notice-board){padding-top:12px;}
   .notice-actions .nt-btn{min-height:36px;}
   .notice-daily{padding:5px 10px;gap:8px;}
   .notice-daily img{width:56px;}
-  .notice-daily-body{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .notice-daily-body{gap:5px;}
+  .notice-daily .notice-actions{width:100%;}
+  .notice-daily .nt-btn{flex:1;padding:8px 6px;text-align:center;}
 }
  
 /* 푸터 3행: 이름 / 연락처 / 해설모음 */
