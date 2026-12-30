@@ -510,6 +510,12 @@ main.wrap:has(> .notice-board){padding-top:12px;}
 .notice-board{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6px 10px;margin:0 0 10px;}
 .notice-item{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;min-width:0;min-height:0;padding:7px 14px;border:1px solid #ecdcbf;border-left:4px solid var(--chest);border-radius:10px;background:#fbf3e3;}
 .notice-copy{min-width:0;margin:0;font-size:.92rem;font-weight:700;line-height:1.5;color:var(--chest);word-break:keep-all;overflow-wrap:break-word;}
+.notice-lecture{background:#eaf2ff;border-color:#acc9ff;border-left-color:#245ce0;}
+.notice-lecture .notice-copy{color:#123e9d;text-wrap:balance;}
+.notice-new{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;height:1em;padding:0 .29em;border-radius:.24em;background:#d82046;color:white;margin-right:.12em;}
+.notice-new span{font:800 .72em/1 Arial,sans-serif;letter-spacing:.025em;}
+.notice-lecture .nt-btn{background:#fff;border-color:#aec7f6;color:#173e86;}
+.notice-lecture .nt-btn-primary{background:#2156d4;border-color:#2156d4;color:white;}
 .notice-actions{display:flex;align-items:center;gap:6px;}
 .notice-actions .nt-btn{padding:7px 10px;min-height:34px;font-size:.8rem;line-height:1.3;white-space:nowrap;}
 .notice-daily{display:flex;align-items:center;min-width:0;gap:10px;padding:6px 10px;border:1px solid #ecdcbf;border-radius:10px;background:#fffaf2;color:var(--chest);}
@@ -569,7 +575,7 @@ main.wrap:has(> .notice-board){padding-top:12px;}
   <!-- 공지 -->
   <section class="notice-board" aria-label="공지">
     <div class="notice-item notice-lecture">
-      <p class="notice-copy"><span aria-hidden="true">🔥</span> 전국 1위의 시선, 밤도리 수리퀴즈 강의 11월 개강</p>
+      <p class="notice-copy"><span class="notice-new"><span>NEW</span></span> 전국 1위의 시선, 밤도리 수리퀴즈 강의 1월 개강</p>
       <div class="notice-actions">
         <a class="nt-btn nt-btn-primary" href="https://contents.premium.naver.com/psatbamdori/psat/contents/261025083120773uh" target="_blank" rel="noopener noreferrer">강의 안내</a>
         <a class="nt-btn" id="notice-pass-link" href="https://www.pmg.co.kr/user/pno/event/event_pmg_psat.asp" target="_blank" rel="noopener">PSAT패스</a>
