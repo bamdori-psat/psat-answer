@@ -534,6 +534,28 @@ main.wrap:has(> .notice-board){padding-top:12px;}
   .notice-daily .nt-btn{flex:1;padding:8px 6px;text-align:center;}
 }
  
+.notice-broadcast{grid-column:1/-1;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:white;}
+.notice-broadcast iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;height:auto;border:0;background:#111;}
+.broadcast-toggle{display:block;width:100%;min-height:40px;padding:6px 12px;border:0;background:var(--accent-bg);color:var(--accent-d);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;}
+.broadcast-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;}
+@media(max-width:560px){
+  .notice-board{column-gap:8px;}
+  .notice-lecture,.notice-daily{padding:7px;gap:5px;}
+  .notice-actions{gap:4px;}
+  .notice-actions .nt-btn{padding:4px 6px;min-height:32px;}
+}
+
+.notice-board{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);}
+.notice-actions{flex-wrap:wrap;}
+@media(max-width:700px){
+ .notice-lecture,.notice-daily{padding:7px;gap:5px;}
+ .notice-daily{flex-direction:column;justify-content:center;text-align:center;}
+ .notice-daily img{width:52px;}
+ .notice-daily strong{font-size:.88rem;line-height:1.3;}
+ .notice-daily-body{flex:0 1 auto;justify-items:center;gap:6px;}
+ .notice-actions{justify-content:center;width:100%;gap:4px;}
+ .notice-board .notice-actions .nt-btn{flex:1 0 auto;padding:4px 6px;min-height:32px;text-align:center;}
+}
 /* 푸터 3행: 이름 / 연락처 / 해설모음 */
 .site-footer .foot-icons{display:flex;justify-content:center;gap:10px;}
 .site-footer .fi{width:38px;height:38px;border-radius:10px;background:#f4e9dd;color:#9c5630;display:inline-flex;align-items:center;justify-content:center;transition:transform .15s,background .15s;}
@@ -590,6 +612,29 @@ main.wrap:has(> .notice-board){padding-top:12px;}
           <a class="nt-btn" href="https://contents.premium.naver.com/psatbamdori/psat/contents/261222164307138ba" target="_blank" rel="noopener noreferrer">통합본 파트1</a></div>
       </div>
     </div>
+    <div class="notice-broadcast">
+      <div id="broadcast-screen">
+        <iframe src="https://www.youtube.com/embed/KkVz7ryi70M?playsinline=1" title="밤도리 PSAT 무물 라이브" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      </div>
+      <button type="button" class="broadcast-toggle" aria-expanded="true">라이브 접기 ▴</button>
+    </div>
+    <script>
+    (() => {
+      const screen = document.getElementById('broadcast-screen');
+      const frame = screen.querySelector('iframe');
+      const toggle = screen.nextElementSibling;
+      // Bind after lookup.js has collected only the subtype controls.
+      document.addEventListener('DOMContentLoaded', () => toggle.setAttribute('aria-controls', screen.id), {once:true});
+      toggle.addEventListener('click', () => {
+        const opening = screen.hidden;
+        if (opening) screen.append(frame);
+        else frame.remove();
+        screen.hidden = !opening;
+        toggle.setAttribute('aria-expanded', String(opening));
+        toggle.textContent = opening ? '라이브 접기 ▴' : '라이브 펼치기 ▾';
+      });
+    })();
+    </script>
   </section>
   <!-- 공지 끝 -->
 
